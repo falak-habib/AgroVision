@@ -174,7 +174,90 @@ Returns the authenticated user's safe profile (`UserResponse`).
 
 ---
 
-## 4. API Endpoints & Health Check System
+## 4. Crop Disease Prediction API
+
+### 4.1 Model Initialization Strategy
+- The PyTorch MobileNetV2 `CropDiseasePredictor` is managed as a **thread-safe lazy singleton** (`backend/app/services/prediction_service.py`) protected by `threading.Lock()`.
+- The model loads **once per application process** on the first prediction request (or when `get_predictor()` is first resolved) and is reused across all subsequent requests, avoiding per-request reload overhead and keeping app startup/health checks fast.
+
+### 4.2 Prediction Endpoint — `POST /api/v1/predictions/predict`
+- **Authentication:** Required (`Authorization: Bearer <jwt_token>` via `get_current_user`).
+- **Content-Type:** `multipart/form-data` (`file` field).
+- **Supported Image Formats:** `JPEG`, `JPG`, `PNG`, `WEBP`, `BMP` (verified by actual file content, not filename extension).
+- **Upload-Size Limit:** `10 MB` (`MAX_UPLOAD_SIZE_BYTES=10485760`), read in 64 KB chunks to prevent memory exhaustion.
+
+#### Example Request (`curl`):
+```bash
+curl -X POST "http://127.0.0.1:8000/api/v1/predictions/predict" \
+  -H "Authorization: Bearer <jwt_token>" \
+  -F "file=@leaf_sample.jpg"
+```
+
+#### Successful Prediction Response (`200 OK`):
+```json
+{
+  "status": "PREDICTION_AVAILABLE",
+  "is_abstained": false,
+  "message": "Diagnosis successfully predicted.",
+  "crop": "Tomato",
+  "disease": "Early blight",
+  "is_healthy": false,
+  "confidence": 0.9234,
+  "class_index": 29,
+  "canonical_class": "Tomato__Early_blight",
+  "display_name": "Tomato - Early blight",
+  "top_candidates": [
+    {
+      "class_index": 29,
+      "canonical_class": "Tomato__Early_blight",
+      "crop": "Tomato",
+      "disease": "Early blight",
+      "is_healthy": false,
+      "display_name": "Tomato - Early blight",
+      "confidence": 0.9234
+    }
+  ],
+  "abstain_threshold": 0.3,
+  "temperature_applied": 0.980577
+}
+```
+
+#### Abstention Response (`200 OK` when confidence < 0.30):
+```json
+{
+  "status": "ABSTAIN",
+  "is_abstained": true,
+  "message": "Confidence (21.5%) is below the diagnostic threshold (30.0%). Unable to reliably identify disease; flagged for specialist referral.",
+  "crop": "Tomato",
+  "disease": "Early blight",
+  "is_healthy": false,
+  "confidence": 0.215,
+  "class_index": 29,
+  "canonical_class": "Tomato__Early_blight",
+  "display_name": "Tomato - Early blight",
+  "top_candidates": [...],
+  "abstain_threshold": 0.3,
+  "temperature_applied": 0.980577
+}
+```
+
+#### Error Responses:
+- `400 Bad Request`: Empty upload (`EMPTY_UPLOAD`).
+- `401 Unauthorized`: Missing, invalid, or expired Bearer JWT.
+- `403 Forbidden`: Inactive user account.
+- `413 Content Too Large`: File exceeds `MAX_UPLOAD_SIZE_BYTES` (`FILE_TOO_LARGE`).
+- `415 Unsupported Media Type`: Unsupported image format (`UNSUPPORTED_IMAGE_FORMAT`).
+- `422 Unprocessable Content`: Corrupt stream, severe blur, extreme dark/bright, resolution $< 64\times 64$, or no identifiable leaf detected (`reason: "NO_LEAF_DETECTED"` from the MobileNetV3-Small gatekeeper at threshold `0.25`).
+- `503 Service Unavailable`: ML model artifacts unavailable.
+
+### 4.3 Testing Predictions in Swagger UI
+1. Open `http://127.0.0.1:8000/docs` and authenticate via **Authorize** (see Section 3.4).
+2. Expand `POST /api/v1/predictions/predict` and click **Try it out**.
+3. Choose a leaf image file in the `file` field and click **Execute**.
+
+---
+
+## 5. API Endpoints & Health Check System
 
 | Endpoint | Method | Description |
 | :--- | :---: | :--- |

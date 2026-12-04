@@ -1,0 +1,273 @@
+{
+  "architecture": "mobilenetv3_small",
+  "task": "binary_leaf_presence",
+  "class_to_idx": {
+    "NO_LEAF_PRESENT": 0,
+    "LEAF_PRESENT": 1
+  },
+  "idx_to_class": {
+    "0": "NO_LEAF_PRESENT",
+    "1": "LEAF_PRESENT"
+  },
+  "input_size": 224,
+  "normalization": {
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  },
+  "selected_threshold": 0.25,
+  "seed": 42,
+  "training_config": {
+    "stage1_epochs": 2,
+    "stage2_epochs": 6,
+    "batch_size": 32,
+    "patience": 3,
+    "stage1_lr": 0.001,
+    "stage2_lr": 0.0001,
+    "weight_decay": 0.0001,
+    "optimizer": "AdamW",
+    "scheduler": "CosineAnnealingLR",
+    "class_weights": [
+      1.1276,
+      0.8983
+    ],
+    "train_samples": 5169,
+    "val_samples": 1112
+  },
+  "best_epoch": 5,
+  "best_val_f1_at_05": 0.9968,
+  "training_time_sec": 1506.78,
+  "history": [
+    {
+      "stage": 1,
+      "epoch": 1,
+      "train_loss": 0.1042,
+      "loss": 0.0342,
+      "accuracy": 0.9865,
+      "precision": 0.9855,
+      "recall": 0.9903,
+      "f1": 0.9879,
+      "far_05": 0.0183,
+      "frr_05": 0.0097
+    },
+    {
+      "stage": 1,
+      "epoch": 2,
+      "train_loss": 0.0767,
+      "loss": 0.0318,
+      "accuracy": 0.9856,
+      "precision": 0.9902,
+      "recall": 0.9838,
+      "f1": 0.987,
+      "far_05": 0.0122,
+      "frr_05": 0.0162
+    },
+    {
+      "stage": 2,
+      "epoch": 1,
+      "train_loss": 0.0413,
+      "loss": 0.0174,
+      "accuracy": 0.9928,
+      "precision": 0.9951,
+      "recall": 0.9919,
+      "f1": 0.9935,
+      "far_05": 0.0061,
+      "frr_05": 0.0081
+    },
+    {
+      "stage": 2,
+      "epoch": 2,
+      "train_loss": 0.02,
+      "loss": 0.0131,
+      "accuracy": 0.9955,
+      "precision": 0.9952,
+      "recall": 0.9968,
+      "f1": 0.996,
+      "far_05": 0.0061,
+      "frr_05": 0.0032
+    },
+    {
+      "stage": 2,
+      "epoch": 3,
+      "train_loss": 0.0197,
+      "loss": 0.0141,
+      "accuracy": 0.9964,
+      "precision": 0.9968,
+      "recall": 0.9968,
+      "f1": 0.9968,
+      "far_05": 0.0041,
+      "frr_05": 0.0032
+    },
+    {
+      "stage": 2,
+      "epoch": 4,
+      "train_loss": 0.0118,
+      "loss": 0.0109,
+      "accuracy": 0.9964,
+      "precision": 0.9968,
+      "recall": 0.9968,
+      "f1": 0.9968,
+      "far_05": 0.0041,
+      "frr_05": 0.0032
+    },
+    {
+      "stage": 2,
+      "epoch": 5,
+      "train_loss": 0.0079,
+      "loss": 0.0106,
+      "accuracy": 0.9946,
+      "precision": 0.9952,
+      "recall": 0.9952,
+      "f1": 0.9952,
+      "far_05": 0.0061,
+      "frr_05": 0.0048
+    },
+    {
+      "stage": 2,
+      "epoch": 6,
+      "train_loss": 0.008,
+      "loss": 0.01,
+      "accuracy": 0.9955,
+      "precision": 0.9968,
+      "recall": 0.9952,
+      "f1": 0.996,
+      "far_05": 0.0041,
+      "frr_05": 0.0048
+    }
+  ],
+  "validation_metrics": {
+    "threshold": 0.25,
+    "n": 1112,
+    "tp": 618,
+    "tn": 490,
+    "fp": 3,
+    "fn": 1,
+    "confusion_matrix": [
+      [
+        490,
+        3
+      ],
+      [
+        1,
+        618
+      ]
+    ],
+    "accuracy": 0.9964,
+    "macro_f1": 0.9964,
+    "leaf_present_precision": 0.9952,
+    "leaf_present_recall": 0.9984,
+    "leaf_present_f1": 0.9968,
+    "no_leaf_present_precision": 0.998,
+    "no_leaf_present_recall": 0.9939,
+    "no_leaf_present_f1": 0.9959,
+    "far": 0.0061,
+    "frr": 0.0016
+  },
+  "test_metrics": {
+    "threshold": 0.25,
+    "n": 1112,
+    "tp": 616,
+    "tn": 493,
+    "fp": 0,
+    "fn": 3,
+    "confusion_matrix": [
+      [
+        493,
+        0
+      ],
+      [
+        3,
+        616
+      ]
+    ],
+    "accuracy": 0.9973,
+    "macro_f1": 0.9973,
+    "leaf_present_precision": 1.0,
+    "leaf_present_recall": 0.9952,
+    "leaf_present_f1": 0.9976,
+    "no_leaf_present_precision": 0.994,
+    "no_leaf_present_recall": 1.0,
+    "no_leaf_present_f1": 0.997,
+    "far": 0.0,
+    "frr": 0.0048
+  },
+  "test_source_breakdown": {
+    "LEAF_PRESENT|MangoLeafBD (GitHub)": {
+      "class_label": "LEAF_PRESENT",
+      "source_dataset": "MangoLeafBD (GitHub)",
+      "n": 171,
+      "correct": 171,
+      "accuracy": 1.0,
+      "frr": 0.0
+    },
+    "LEAF_PRESENT|PlantLeaves-Seg (Zenodo 14707857)": {
+      "class_label": "LEAF_PRESENT",
+      "source_dataset": "PlantLeaves-Seg (Zenodo 14707857)",
+      "n": 29,
+      "correct": 28,
+      "accuracy": 0.9655,
+      "frr": 0.0345
+    },
+    "LEAF_PRESENT|PlantVillage-Dataset": {
+      "class_label": "LEAF_PRESENT",
+      "source_dataset": "PlantVillage-Dataset",
+      "n": 217,
+      "correct": 217,
+      "accuracy": 1.0,
+      "frr": 0.0
+    },
+    "LEAF_PRESENT|PlantWild-v2": {
+      "class_label": "LEAF_PRESENT",
+      "source_dataset": "PlantWild-v2",
+      "n": 202,
+      "correct": 200,
+      "accuracy": 0.9901,
+      "frr": 0.0099
+    },
+    "NO_LEAF_PRESENT|COCO-val2017": {
+      "class_label": "NO_LEAF_PRESENT",
+      "source_dataset": "COCO-val2017",
+      "n": 316,
+      "correct": 316,
+      "accuracy": 1.0,
+      "far": 0.0
+    },
+    "NO_LEAF_PRESENT|Caltech-101-Objects": {
+      "class_label": "NO_LEAF_PRESENT",
+      "source_dataset": "Caltech-101-Objects",
+      "n": 24,
+      "correct": 24,
+      "accuracy": 1.0,
+      "far": 0.0
+    },
+    "NO_LEAF_PRESENT|DTD-NaturalTextures": {
+      "class_label": "NO_LEAF_PRESENT",
+      "source_dataset": "DTD-NaturalTextures",
+      "n": 19,
+      "correct": 19,
+      "accuracy": 1.0,
+      "far": 0.0
+    },
+    "NO_LEAF_PRESENT|Imagewoof2-320": {
+      "class_label": "NO_LEAF_PRESENT",
+      "source_dataset": "Imagewoof2-320",
+      "n": 134,
+      "correct": 134,
+      "accuracy": 1.0,
+      "far": 0.0
+    }
+  },
+  "model_size_mb": 5.91,
+  "cpu_latency_ms": {
+    "mean_ms": 11.44,
+    "median_ms": 11.4,
+    "p95_ms": 13.46
+  }
+}

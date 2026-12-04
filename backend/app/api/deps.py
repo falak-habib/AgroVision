@@ -12,6 +12,13 @@ from backend.app.core.security import decode_access_token
 from backend.app.db.session import get_db
 from backend.app.models.user import User
 from backend.app.services.auth_service import get_user_by_id
+from backend.app.services.prediction_service import (
+    ModelUnavailableError,
+    get_crop_disease_predictor,
+    get_leaf_presence_detector,
+)
+from backend.leaf_presence.detector import LeafPresenceDetector
+from backend.ml.predictor import CropDiseasePredictor
 
 settings = get_settings()
 
@@ -54,3 +61,31 @@ def get_current_user(
         )
 
     return user
+
+
+def get_predictor() -> CropDiseasePredictor:
+    """
+    FastAPI dependency providing the singleton CropDiseasePredictor instance.
+    Maps model initialization failures to HTTP 503 Service Unavailable without leaking internals.
+    """
+    try:
+        return get_crop_disease_predictor()
+    except ModelUnavailableError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
+
+
+def get_leaf_detector() -> LeafPresenceDetector:
+    """
+    FastAPI dependency providing the singleton LeafPresenceDetector instance.
+    Maps model initialization failures to HTTP 503 Service Unavailable without leaking internals.
+    """
+    try:
+        return get_leaf_presence_detector()
+    except ModelUnavailableError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
