@@ -232,6 +232,7 @@ backend/leaf_presence/reports/
 
 # Local IDE & internal experimental reports
 .vscode/
+AgroVision_Analysis/
 ML_RELIABILITY_AUDIT.md
 PREDICTION_API_IMPLEMENTATION_REPORT.md
 ML_EVALUATION_DATASET_PLAN.md
