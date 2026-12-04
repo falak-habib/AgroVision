@@ -218,3 +218,22 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# AgroVision ML Evaluation Raw Datasets & Experimental Outputs (keep locally, exclude from GitHub)
+backend/ml_evaluation/datasets/
+backend/ml_evaluation/results/
+backend/ml_evaluation/reports/
+
+# AgroVision Leaf-Presence Raw Datasets & Experimental Artifacts (keep MobileNetV3-Small inference model)
+backend/leaf_presence/datasets/
+backend/leaf_presence/manifests/
+backend/leaf_presence/models/efficientnet_b0/
+backend/leaf_presence/reports/
+
+# Local IDE & internal experimental reports
+.vscode/
+AgroVision_Analysis/
+ML_RELIABILITY_AUDIT.md
+PREDICTION_API_IMPLEMENTATION_REPORT.md
+ML_EVALUATION_DATASET_PLAN.md
+ML_RELIABILITY_IMPROVEMENT_ROADMAP.md
