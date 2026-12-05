@@ -1,4 +1,4 @@
-﻿import streamlit as st
+import streamlit as st
 import hashlib
 import httpx
 import textwrap
@@ -8,7 +8,7 @@ from pathlib import Path
 
 from datetime import datetime, timezone
 
-from frontend.recommendations import (
+from recommendations import (
     get_recommendation,
     get_healthy_recommendation,
 )
@@ -20,7 +20,7 @@ API_BASE_URL = "http://127.0.0.1:8000"
 # -------------------------
 st.set_page_config(
     page_title="AgroVision",
-    page_icon="ðŸŒ¿",
+    page_icon="🌿",
     layout="wide"
 )
 
@@ -453,7 +453,7 @@ if not st.session_state.authenticated:
                         padding: 9px;
                         border-radius: 9px;
                         font-size: 22px;
-                    ">ðŸŒ¿</span>
+                    ">🌿</span>
 
                     <h1 style="
                         color: #173F35;
@@ -509,7 +509,7 @@ if not st.session_state.authenticated:
                     )
 
 
-                    if st.button("Sign In â†’", use_container_width=True):
+                    if st.button("Sign In →", use_container_width=True):
 
                         if not email or not password:
                             st.error("Please enter your email and password.")
@@ -569,7 +569,7 @@ if not st.session_state.authenticated:
 
                     st.markdown("""
                         <div class="form-heading">
-                            Create your account ðŸª´
+                            Create your account 🪴
                         </div>
 
                         <div class="form-subtext">
@@ -600,7 +600,7 @@ if not st.session_state.authenticated:
                     )
 
                     if st.button(
-                        "Create Account â†’",
+                        "Create Account →",
                         use_container_width=True
                     ):
 
@@ -660,7 +660,7 @@ if not st.session_state.authenticated:
 
             st.markdown("""
                 <div class="auth-bottom-badge">
-                    AGROVISION Â· AI-POWERED CROP HEALTH PLATFORM
+                    AGROVISION · AI-POWERED CROP HEALTH PLATFORM
                 </div>
             """, unsafe_allow_html=True)
 
@@ -670,7 +670,7 @@ if not st.session_state.authenticated:
 # 3. Sidebar navigation
 # -------------------------
 with st.sidebar:
-    st.markdown("## ðŸŒ¿ AgroVision")
+    st.markdown("## 🌿 AgroVision")
     st.caption("AI Crop Health Platform")
     st.divider()
 
@@ -698,7 +698,7 @@ with st.sidebar:
 
     st.divider()
     st.caption("Crop health intelligence")
-    st.caption("Version 0.1 Â· Development")
+    st.caption("Version 0.1. Development")
 
 # -------------------------
 # 4. Dashboard page
@@ -707,7 +707,7 @@ if selected_page == "Dashboard":
 
     user = st.session_state.user
 
-    st.title(f"Welcome back, {user.get('full_name', 'User')}! ðŸŒ¿")
+    st.title(f"Welcome back, {user.get('full_name', 'User')}! 🌿")
     # Welcome section
     st.markdown("""
         <div style="
@@ -775,7 +775,7 @@ if selected_page == "Dashboard":
     with col1:
         st.markdown("""
             <div class="info-card">
-                <h3 style="color:#173f35;">ðŸ”¬ New Crop Screening</h3>
+                <h3 style="color:#173f35;">🔬 New Crop Screening</h3>
                 <p style="color:#6b786f;">
                     Upload an image of a crop leaf and prepare it for
                     AI-powered disease screening.
@@ -793,7 +793,7 @@ if selected_page == "Dashboard":
     with col2:
         st.markdown("""
             <div class="info-card">
-                <h3 style="color:#173f35;">ðŸ“Š Screening History</h3>
+                <h3 style="color:#173f35;">📊 Screening History</h3>
                 <p style="color:#6b786f;">
                     Review previous assessments and track your crop
                     screening activity over time.
@@ -802,7 +802,7 @@ if selected_page == "Dashboard":
         """, unsafe_allow_html=True)
 
         if st.button(
-            "View Screening History â†’",
+            "View Screening History →",
             key="view_screening_history",
             use_container_width=True,
             on_click=go_to_screening_history
@@ -911,7 +911,7 @@ if selected_page == "Dashboard":
 
         if len(recent_activity) > 3:
             if st.button(
-                "View All Activity â†’",
+                "View All Activity →",
                 key="view_all_recent_activity",
                 use_container_width=True,
                 on_click=go_to_screening_history
@@ -924,7 +924,7 @@ elif selected_page == "Crop Screening":
 
     # Page heading
     st.markdown(
-        '<div class="main-title">Crop Screening ðŸ”¬</div>',
+        '<div class="main-title">Crop Screening 🔬</div>',
         unsafe_allow_html=True
     )
 
@@ -995,7 +995,7 @@ elif selected_page == "Crop Screening":
                     text-align: center;
                 ">
                     <div>
-                        <div style="font-size: 45px;">ðŸŒ¿</div>
+                        <div style="font-size: 45px;">🌿</div>
                         <p style="color: #728076;">
                             Your uploaded image preview<br>
                             will appear here.
@@ -1335,21 +1335,21 @@ elif selected_page == "Crop Screening":
                 render_recommendation_card(
                     "Crop Health Overview",
                     healthy_recommendation["overview"],
-                    "ðŸŒ¿",
+                    "🌿",
                     "#E8F1E8"
                 )
 
                 render_recommendation_card(
                     "Routine Crop Care",
                     healthy_recommendation["actions"],
-                    "ðŸ“‹",
+                    "📋",
                     "#F5F2E8"
                 )
 
                 render_recommendation_card(
                     "Prevention",
                     healthy_recommendation["prevention"],
-                    "ðŸ›¡ï¸",
+                    "🛡️",
                     "#E5F3ED"
                 )
 
@@ -1366,21 +1366,21 @@ elif selected_page == "Crop Screening":
                 render_recommendation_card(
                     "About this disease",
                     recommendation["overview"],
-                    "ðŸ”",
+                    "🔍",
                     "#E8F1E8"
                 )
 
                 render_recommendation_card(
                     "What you should do",
                     recommendation["actions"],
-                    "ðŸ“‹",
+                    "📋",
                     "#F5F2E8"
                 )
 
                 render_recommendation_card(
                     "Prevention",
                     recommendation["prevention"],
-                    "ðŸ›¡ï¸",
+                    "🛡️",
                     "#E5F3ED"
                 )
 
@@ -1499,7 +1499,7 @@ elif selected_page == "Crop Screening":
 
             st.write("")
 
-            with st.expander("ðŸ” View Technical Analysis Details"):
+            with st.expander("🔍 View Technical Analysis Details"):
 
                 validation = result.get("validation_details", {})
                 leaf_info = validation.get("leaf_presence_heuristic", {})
@@ -1589,7 +1589,7 @@ elif selected_page == "Crop Screening":
                 st.divider()
 
                 # 2. Image Quality
-                st.markdown("#### ðŸ–¼ï¸ Image Quality")
+                st.markdown("#### 🖼️ Image Quality")
 
                 if validation:
 
@@ -1690,7 +1690,7 @@ elif selected_page == "Crop Screening":
                 st.divider()
 
                 # 3. Image Composition Diagnostics
-                st.markdown("#### ðŸŒ± Image Composition Diagnostics")
+                st.markdown("#### 🌱 Image Composition Diagnostics")
 
                 if leaf_info:
 
@@ -1857,7 +1857,7 @@ elif selected_page == "Screening History":
     else:
         st.markdown(f"**Total Records:** {len(history)}")
 
-        if st.button("ðŸ—‘ï¸ Clear History", type="secondary"):
+        if st.button("🗑️ Clear History", type="secondary"):
             st.session_state.confirm_clear_history = True
 
         if st.session_state.confirm_clear_history:
