@@ -12,8 +12,15 @@ from recommendations import (
     get_recommendation,
     get_healthy_recommendation,
 )
+from api_helpers import (
+    classify_screening_outcome,
+    format_login_error,
+    format_registration_error,
+    get_api_base_url,
+    parse_prediction_response,
+)
 
-API_BASE_URL = "http://127.0.0.1:8000"
+API_BASE_URL = get_api_base_url()
 
 # -------------------------
 # 1. Page configuration
@@ -55,12 +62,22 @@ if "auth_page" not in st.session_state:
 if "confirm_clear_history" not in st.session_state:
     st.session_state.confirm_clear_history = False
 
+if "auth_notice" not in st.session_state:
+    st.session_state.auth_notice = None
+
 # -------------------------
 # 2. Custom styling
 # -------------------------
 st.markdown("""
 <style>
-.stApp {
+.stApp,
+[data-testid="stAppViewContainer"],
+[data-testid="stMain"] {
+    background-color: #f5f7f2;
+    color: #173f35;
+}
+
+[data-testid="stHeader"] {
     background-color: #f5f7f2;
 }
 
@@ -72,6 +89,86 @@ st.markdown("""
     color: #f4f7f2;
 }
 
+[data-testid="stMain"] h1,
+[data-testid="stMain"] h2,
+[data-testid="stMain"] h3,
+[data-testid="stMain"] h4,
+[data-testid="stMain"] h5,
+[data-testid="stMain"] h6,
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] p,
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] li,
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] strong,
+[data-testid="stMain"] [data-testid="stWidgetLabel"],
+[data-testid="stMain"] [data-testid="stWidgetLabel"] p,
+[data-testid="stMain"] label {
+    color: #173f35;
+}
+
+[data-testid="stMain"] [data-testid="stCaptionContainer"],
+[data-testid="stMain"] [data-testid="stCaptionContainer"] p {
+    color: #4f5f56;
+}
+
+[data-testid="stMain"] [data-testid="stMetricLabel"],
+[data-testid="stMain"] [data-testid="stMetricLabel"] p {
+    color: #4f5f56;
+}
+
+[data-testid="stMain"] [data-testid="stMetricValue"],
+[data-testid="stMain"] [data-testid="stMetricValue"] div {
+    color: #173f35;
+}
+
+[data-testid="stMain"] [data-testid="stAlert"] p {
+    color: #173f35;
+}
+
+[data-testid="stMain"] [data-testid="stFileUploaderDropzone"] {
+    background-color: #ffffff;
+    border: 1px dashed #9cb5a8;
+    color: #173f35;
+}
+
+[data-testid="stMain"] [data-testid="stFileUploaderDropzoneInstructions"] span,
+[data-testid="stMain"] [data-testid="stFileUploaderDropzoneInstructions"] small,
+[data-testid="stMain"] [data-testid="stFileUploaderFile"] small {
+    color: #4f5f56;
+}
+
+[data-testid="stMain"] [data-testid="stFileUploaderFile"],
+[data-testid="stMain"] [data-testid="stFileUploaderFileName"] {
+    color: #173f35;
+}
+
+[data-testid="stMain"] [data-testid="stFileUploaderDropzone"] button {
+    background-color: #246b50;
+    color: #ffffff;
+    border: none;
+}
+
+[data-testid="stMain"] [data-baseweb="input"] {
+    background-color: #ffffff;
+    border: 1px solid #cfd9d2;
+    border-radius: 8px;
+}
+
+[data-testid="stMain"] [data-baseweb="input"] input {
+    color: #173f35;
+    -webkit-text-fill-color: #173f35;
+}
+
+[data-testid="stMain"] [data-baseweb="select"] > div {
+    background-color: #ffffff;
+    border: 1px solid #cfd9d2;
+    color: #173f35;
+}
+
+[data-testid="stMain"] [data-baseweb="select"] span,
+[data-testid="stMain"] [data-baseweb="select"] svg {
+    color: #173f35;
+    fill: #173f35;
+}
+
 .main-title {
     font-size: 36px;
     font-weight: 700;
@@ -80,7 +177,7 @@ st.markdown("""
 
 .subtitle {
     font-size: 16px;
-    color: #6b786f;
+    color: #4a5a51;
 }
 
 .info-card {
@@ -92,8 +189,9 @@ st.markdown("""
 }
 
 .info-label {
-    color: #728076;
+    color: #4f5f56;
     font-size: 14px;
+    font-weight: 500;
 }
 
 .info-value {
@@ -105,7 +203,7 @@ st.markdown("""
 
 .info-note {
     font-size: 13px;
-    color: #839087;
+    color: #55665d;
 }
 
 .section-title {
@@ -120,6 +218,11 @@ div.stButton > button {
     border-radius: 9px;
     border: none;
     padding: 10px 20px;
+}
+
+div.stButton > button p,
+div.stButton > button span {
+    color: white;
 }
 
 div.stButton > button:hover {
@@ -158,41 +261,7 @@ def analyze_crop_image(image_bytes, filename, content_type):
         timeout=60.0
     )
 
-    response.raise_for_status()
-
-    return response.json()
-
-def register_user(full_name, email, password):
-
-    response = httpx.post(
-        "http://127.0.0.1:8000/api/v1/auth/register",
-        json={
-            "full_name": full_name,
-            "email": email,
-            "password": password
-        },
-        timeout=30
-    )
-
-    response.raise_for_status()
-
-    return response.json()
-
-
-def login_user(email, password):
-
-    response = httpx.post(
-        "http://127.0.0.1:8000/api/v1/auth/login",
-        data={
-            "username": email,
-            "password": password
-        },
-        timeout=30
-    )
-
-    response.raise_for_status()
-
-    return response.json()
+    return parse_prediction_response(response)
 
 
 def get_current_user():
@@ -487,6 +556,10 @@ if not st.session_state.authenticated:
                 # LOGIN PAGE
                 if st.session_state.auth_page == "Login":
 
+                    if st.session_state.auth_notice:
+                        st.error(st.session_state.auth_notice)
+                        st.session_state.auth_notice = None
+
                     st.markdown("""
                         <div class="form-heading">
                             Welcome back!
@@ -547,7 +620,7 @@ if not st.session_state.authenticated:
                                         )
 
                                 else:
-                                    st.error("Invalid email or password.")
+                                    st.error(format_login_error(response))
 
                             except httpx.RequestError:
                                 st.error("Unable to connect to the server. Please try again.")
@@ -630,14 +703,7 @@ if not st.session_state.authenticated:
                                     st.rerun()
 
                                 else:
-                                    try:
-                                        error_message = response.json().get(
-                                            "detail", "Registration failed."
-                                        )
-                                    except ValueError:
-                                        error_message = "Registration failed. Please try again."
-
-                                    st.error(str(error_message))
+                                    st.error(format_registration_error(response))
 
                             except httpx.ConnectError:
                                 st.error("Could not connect to AgroVision server.")
@@ -831,12 +897,13 @@ if selected_page == "Dashboard":
         # Show the 3 most recent screenings
         for activity in recent_activity[-3:][::-1]:
 
-            if activity["is_healthy"] is True:
+            outcome = classify_screening_outcome(activity)
+            if outcome == "HEALTHY":
                 status_label = "Healthy"
                 status_color = "#246B50"
                 status_background = "#E8F3EA"
 
-            elif activity["is_healthy"] is False:
+            elif outcome == "DISEASED":
                 status_label = "Disease Detected"
                 status_color = "#B4533C"
                 status_background = "#FCEDE8"
@@ -949,7 +1016,7 @@ elif selected_page == "Crop Screening":
 
         uploaded_image = st.file_uploader(
             "Choose a crop or leaf image",
-            type=["jpg", "jpeg", "png"],
+            type=["jpg", "jpeg", "png", "webp", "bmp"],
             help="Upload a clear image of a plant leaf."
         )
 
@@ -966,7 +1033,7 @@ elif selected_page == "Crop Screening":
             st.session_state.show_demo_result = False
             st.session_state.last_image_hash = None
 
-        st.caption("Supported formats: JPG, JPEG, PNG")
+        st.caption("Supported formats: JPG, JPEG, PNG, WEBP, BMP")
 
     # Preview section
     with preview_col:
@@ -1027,28 +1094,56 @@ elif selected_page == "Crop Screening":
                 image_bytes = uploaded_image.getvalue()
 
                 try:
-                    result = analyze_crop_image(image_bytes,uploaded_image.name,uploaded_image.type)
-                    st.session_state.total_screenings += 1
+                    result, error_info = analyze_crop_image(
+                        image_bytes,
+                        uploaded_image.name,
+                        uploaded_image.type or "application/octet-stream",
+                    )
 
-                    if result.get("is_healthy") is True:
-                        st.session_state.healthy_crops += 1
-                    elif result.get("is_healthy") is False:
-                        st.session_state.diseases_detected += 1
+                    if error_info is not None:
+                        if error_info.get("auth_expired"):
+                            st.session_state.authenticated = False
+                            st.session_state.auth_page = "Login"
+                            st.session_state.access_token = None
+                            st.session_state.user = None
+                            st.session_state.analysis_result = None
+                            st.session_state.show_demo_result = False
+                            st.session_state.auth_notice = error_info["message"]
+                            st.rerun()
+                        elif error_info.get("kind") == "warning":
+                            st.warning(error_info["message"])
+                        else:
+                            st.error(error_info["message"])
+                    elif result is not None:
+                        st.session_state.total_screenings += 1
 
-                    st.session_state.screening_history.append({
-                        "date": datetime.now(timezone.utc).strftime("%d %b %Y, %I:%M %p UTC"),
-                        "crop": result.get("crop", "Unknown"),
-                        "disease": result.get("disease", "Unknown"),
-                        "confidence": result.get("confidence", 0),
-                        "status": result.get("status", "Unknown"),
-                        "is_healthy": result.get("is_healthy")
-                    })
+                        outcome = classify_screening_outcome(result)
+                        if outcome == "HEALTHY":
+                            st.session_state.healthy_crops += 1
+                        elif outcome == "DISEASED":
+                            st.session_state.diseases_detected += 1
 
-                    st.session_state.analysis_result = result
-                    st.session_state.show_demo_result = True
+                        st.session_state.screening_history.append({
+                            "date": datetime.now(timezone.utc).strftime("%d %b %Y, %I:%M %p UTC"),
+                            "crop": result.get("crop", "Unknown"),
+                            "disease": result.get("disease", "Unknown"),
+                            "confidence": result.get("confidence", 0),
+                            "status": result.get("status", "Unknown"),
+                            "is_abstained": result.get("is_abstained", False),
+                            "is_healthy": result.get("is_healthy"),
+                        })
 
-                except httpx.HTTPError as e:
-                    st.error(f"Backend request failed: {e}")
+                        st.session_state.analysis_result = result
+                        st.session_state.show_demo_result = True
+
+                except httpx.TimeoutException:
+                    st.error("The analysis request timed out. Please try again.")
+                except httpx.ConnectError:
+                    st.error("Unable to connect to the prediction server. Please verify the backend is running.")
+                except httpx.RequestError:
+                    st.error("A network error occurred while communicating with the server. Please try again.")
+                except httpx.HTTPError:
+                    st.error("The prediction request failed. Please try again.")
 
     else:
 
@@ -1091,7 +1186,7 @@ elif selected_page == "Crop Screening":
                 result_color = "#246B50"
                 result_background = "#E8F3EA"
                 result_label = "HEALTHY CROP"
-                result_icon = "âœ“"
+                result_icon = "✓"
                 result_message = "No disease detected in this assessment."
 
             else:
@@ -1833,19 +1928,19 @@ elif selected_page == "Screening History":
     if status_filter == "Healthy":
         history = [
             record for record in history
-            if record["is_healthy"] is True
+            if classify_screening_outcome(record) == "HEALTHY"
         ]
 
     elif status_filter == "Diseased":
         history = [
             record for record in history
-            if record["is_healthy"] is False
+            if classify_screening_outcome(record) == "DISEASED"
         ]
 
     elif status_filter == "Review Required":
         history = [
             record for record in history
-            if record["is_healthy"] is None
+            if classify_screening_outcome(record) == "REVIEW_REQUIRED"
         ]
 
     if not st.session_state.screening_history:
@@ -1891,9 +1986,10 @@ elif selected_page == "Screening History":
                 with col1:
                     st.markdown(f"### {record['crop']}")
 
-                    if record["is_healthy"] is True:
+                    outcome = classify_screening_outcome(record)
+                    if outcome == "HEALTHY":
                         st.success("Healthy")
-                    elif record["is_healthy"] is False:
+                    elif outcome == "DISEASED":
                         st.error(record["disease"])
                     else:
                         st.warning("Review Required")
