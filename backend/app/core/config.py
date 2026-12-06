@@ -4,8 +4,8 @@ AgroVision centralized configuration management using pydantic-settings.
 
 from functools import lru_cache
 import secrets
-from typing import List, Union
-from pydantic import Field, field_validator
+from typing import List, Optional, Union
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -29,7 +29,8 @@ class Settings(BaseSettings):
 
     # JWT Authentication configuration
     # Uses a cryptographically random ephemeral secret in dev if not set in environment.
-    JWT_SECRET_KEY: str = Field(default_factory=lambda: secrets.token_urlsafe(32))
+    # Production environments must supply JWT_SECRET_KEY explicitly.
+    JWT_SECRET_KEY: Optional[str] = None
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
 
@@ -44,6 +45,19 @@ class Settings(BaseSettings):
         "http://127.0.0.1:8000",
     ]
 
+    @field_validator("DATABASE_URL", mode="before")
+    @classmethod
+    def normalize_database_url(cls, v: Union[str, object]) -> Union[str, object]:
+        """Normalize postgres:// and postgresql:// URLs to postgresql+psycopg:// for Psycopg 3."""
+        if not isinstance(v, str):
+            return v
+        url = v.strip()
+        if url.startswith("postgres://"):
+            return "postgresql+psycopg://" + url[len("postgres://") :]
+        if url.startswith("postgresql://"):
+            return "postgresql+psycopg://" + url[len("postgresql://") :]
+        return url
+
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod
     def assemble_cors_origins(cls, v: Union[str, List[str]]) -> List[str]:
@@ -51,6 +65,22 @@ class Settings(BaseSettings):
         if isinstance(v, str) and not v.strip().startswith("["):
             return [origin.strip() for origin in v.split(",") if origin.strip()]
         return v
+
+    @model_validator(mode="after")
+    def validate_jwt_secret(self) -> "Settings":
+        """Require an explicit JWT_SECRET_KEY in production; allow ephemeral fallback in dev/test."""
+        env = (self.ENVIRONMENT or "").strip().lower()
+        secret = self.JWT_SECRET_KEY.strip() if isinstance(self.JWT_SECRET_KEY, str) else ""
+
+        if env in {"production", "prod"}:
+            if not secret or secret.startswith("CHANGE_ME"):
+                raise ValueError(
+                    "JWT_SECRET_KEY must be explicitly configured when ENVIRONMENT is 'production'."
+                )
+            self.JWT_SECRET_KEY = secret
+        else:
+            self.JWT_SECRET_KEY = secret or secrets.token_urlsafe(32)
+        return self
 
     model_config = SettingsConfigDict(
         env_file=".env",

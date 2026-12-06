@@ -1,0 +1,45 @@
+# Version control & local environment
+.git/
+.gitignore
+.github/
+.env
+.env.*
+!.env.example
+
+# Virtual environments & caches
+.venv/
+venv/
+backend/.venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+**/.pytest_cache/
+.coverage
+htmlcov/
+
+# Frontend & local analysis artifacts
+frontend/
+.streamlit/
+AgroVision_Analysis/
+
+# Unused leaf-presence model, datasets & offline training/evaluation files
+backend/leaf_presence/data/
+backend/leaf_presence/datasets/
+backend/leaf_presence/manifests/
+backend/leaf_presence/models/efficientnet_b0/
+backend/leaf_presence/training/
+backend/leaf_presence/reports/
+backend/leaf_presence/README.md
+backend/ml_evaluation/
+ml/*
+!ml/artifacts/
+ml/artifacts/*
+!ml/artifacts/all_v1/
+
+# Tests & docs not needed for production serving
+backend/tests/
+backend/ml/tests/
+*.md
+*.log
